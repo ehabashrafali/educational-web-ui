@@ -146,6 +146,7 @@ export class TimetableComponent implements OnInit, OnDestroy {
           this.userRole === Role.Student
             ? "Students can only cancel sessions at least two hours before their start time."
             : "Instructors can only cancel sessions at least six hours before their start time.",
+        delayTime: 30000,
       });
       return;
     }
@@ -155,7 +156,8 @@ export class TimetableComponent implements OnInit, OnDestroy {
       .pipe(
         showToastOnSuccess(this.toastService, {
           title: "Success",
-          message: "The session has been canceled successfully.",
+          message:
+            "The session has been canceled successfully, Please inform the supervisor.",
         }),
         tap(() => this.refreshSessions$.next()),
         catchError((error) => {
@@ -223,7 +225,7 @@ export class TimetableComponent implements OnInit, OnDestroy {
         showToastOnSuccess(this.toastService, {
           title: "Success",
           message:
-            "The session has been set as pending reschedule successfully.",
+            "The session has been set as pending reschedule successfully, Please inform the supervisor.",
         }),
         tap(() => this.refreshSessions$.next()),
         catchError((error) => {
