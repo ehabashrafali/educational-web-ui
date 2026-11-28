@@ -6,4 +6,8 @@ export default [
     path: "",
     component: AttendanceComponent,
   },
+  {
+    path: ":id/:role",
+    component: AttendanceComponent,
+  },
 ] as Routes;

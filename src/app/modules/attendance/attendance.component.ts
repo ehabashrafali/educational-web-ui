@@ -12,7 +12,7 @@ import {
 import { UserService } from "app/core/user/user.service";
 import { Subject, filter, switchMap, takeUntil, tap } from "rxjs";
 import { DateTime } from "luxon";
-import { Router } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { Role } from "app/core/user/user.types";
 
 type CalendarDay = {
@@ -41,8 +41,8 @@ export class AttendanceComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   sessions: SessionDto[] = [];
-  userId: string;
-  role: Role;
+  userId: string | undefined;
+  role: Role | undefined;
 
   viewMonth: DateTime = DateTime.now().startOf("month");
   calendarWeeks: CalendarWeek[] = [];
@@ -62,15 +62,18 @@ export class AttendanceComponent implements OnInit, OnDestroy {
     private sessionsService: SessionService,
     private userService: UserService,
     private router: Router,
+    private route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get("id");
+    const role = this.route.snapshot.paramMap.get("role");
     this.userService.user$
       .pipe(
         filter((u) => !!u?.id),
         tap((u) => {
-          this.userId = u.id;
-          this.role = u.role;
+          this.userId = id ?? u.id;
+          this.role = (role as Role) ?? u.role;
         }),
         tap(() => this.loadSessionsForCurrentViewMonth()),
         takeUntil(this.destroy$),

@@ -4,9 +4,7 @@
   @if (children.length) {
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       @for (child of children; track child.id) {
-        <div
-          class="bg-card rounded-2xl shadow overflow-hidden flex flex-col"
-        >
+        <div class="bg-card rounded-2xl shadow overflow-hidden flex flex-col">
           <div
             class="bg-gradient-to-r from-teal-50 to-teal-100 text-teal-900 p-5 flex items-center gap-4"
           >
@@ -24,15 +22,38 @@
           </div>
 
           <div class="p-4 flex flex-col gap-2">
-            <button mat-flat-button class="!bg-teal-50 !text-teal-900" (click)="showInvoice(child)">
+            <button
+              mat-flat-button
+              class="!bg-teal-50 !text-teal-900"
+              (click)="showTimetable(child)"
+            >
+              <mat-icon>calendar_month</mat-icon>
+              Upcoming Sessions
+            </button>
+            <button
+              mat-flat-button
+              class="!bg-teal-50 !text-teal-900"
+              (click)="showAttendance(child)"
+            >
+              <mat-icon
+                class="icon-size-5"
+                [svgIcon]="'heroicons_solid:calendar'"
+              ></mat-icon>
+              Attendance
+            </button>
+            <button
+              mat-flat-button
+              class="!bg-teal-50 !text-teal-900"
+              (click)="showInvoice(child)"
+            >
               <mat-icon>receipt_long</mat-icon>
               Invoice
             </button>
-            <button mat-flat-button class="!bg-teal-50 !text-teal-900" (click)="showTimetable(child)">
-              <mat-icon>calendar_month</mat-icon>
-              Timetable
-            </button>
-            <button mat-flat-button class="!bg-teal-100 !text-teal-900" (click)="showMonthlyReport(child)">
+            <button
+              mat-flat-button
+              class="!bg-teal-100 !text-teal-900"
+              (click)="showMonthlyReport(child)"
+            >
               <mat-icon>assessment</mat-icon>
               Monthly Report
             </button>

@@ -71,4 +71,7 @@ export class MyChildrenComponent implements OnInit {
   showMonthlyReport(child: StudentDTO): void {
     void this.router.navigate(["/student-report", child.id]);
   }
+  showAttendance(child: StudentDTO): void {
+    void this.router.navigate(["/attendance", child.id, Role.Student]);
+  }
 }
