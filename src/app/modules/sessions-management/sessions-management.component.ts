@@ -79,12 +79,14 @@ export class SessionsManagementComponent
     [StudentAttendanceStatus.CancelledByInstructor]: "Cancelled by instructor",
   };
 
-  readonly instructorStatusLabels: Record<InstructorAttendanceStatus, string> = {
-    [InstructorAttendanceStatus.Attend]: "Attend",
-    [InstructorAttendanceStatus.Absent]: "Absent",
-    [InstructorAttendanceStatus.Late]: "Late",
-    [InstructorAttendanceStatus.Cancelled]: "Cancelled",
-  };
+  readonly instructorStatusLabels: Record<InstructorAttendanceStatus, string> =
+    {
+      [InstructorAttendanceStatus.Attend]: "Attend",
+      [InstructorAttendanceStatus.Absent]: "Absent",
+      [InstructorAttendanceStatus.Late]: "Late",
+      [InstructorAttendanceStatus.Cancelled]: "Cancelled",
+      [InstructorAttendanceStatus.CancelledByStudent]: "Cancelled by student",
+    };
 
   private destroy$ = new Subject<void>();
   private filterSubject$ = new Subject<string>();
@@ -130,9 +132,17 @@ export class SessionsManagementComponent
         case "StudentName":
           return item.studentName?.toLowerCase() || "";
         case "StudentSessionStatus":
-          return this.studentStatusLabels[item.studentSessionStatus]?.toLowerCase() || "";
+          return (
+            this.studentStatusLabels[
+              item.studentSessionStatus
+            ]?.toLowerCase() || ""
+          );
         case "InstructorSessionStatus":
-          return this.instructorStatusLabels[item.instructorSessionStatus]?.toLowerCase() || "";
+          return (
+            this.instructorStatusLabels[
+              item.instructorSessionStatus
+            ]?.toLowerCase() || ""
+          );
         case "Duration":
           return item.duration ?? 0;
         default:
@@ -146,8 +156,12 @@ export class SessionsManagementComponent
       return (
         data.instructorName?.toLowerCase().includes(normalizedFilter) ||
         data.studentName?.toLowerCase().includes(normalizedFilter) ||
-        this.studentStatusLabels[data.studentSessionStatus]?.toLowerCase().includes(normalizedFilter) ||
-        this.instructorStatusLabels[data.instructorSessionStatus]?.toLowerCase().includes(normalizedFilter) ||
+        this.studentStatusLabels[data.studentSessionStatus]
+          ?.toLowerCase()
+          .includes(normalizedFilter) ||
+        this.instructorStatusLabels[data.instructorSessionStatus]
+          ?.toLowerCase()
+          .includes(normalizedFilter) ||
         data.duration?.toString().toLowerCase().includes(normalizedFilter) ||
         (data.date
           ? new Date(data.date)
