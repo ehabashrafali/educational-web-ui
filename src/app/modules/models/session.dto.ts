@@ -22,6 +22,7 @@ export enum InstructorAttendanceStatus {
   Absent = 2,
   Late = 3,
   Cancelled = 4,
+  CancelledByStudent = 5,
 }
 
 export enum SessionDuration {
