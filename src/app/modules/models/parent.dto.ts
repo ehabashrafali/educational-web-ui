@@ -17,3 +17,5 @@ export interface CreateParentDto {
   phoneNumber?: string | null;
   studentIds: string[];
 }
+
+export type UpdateParentDto = Omit<CreateParentDto, "password">;

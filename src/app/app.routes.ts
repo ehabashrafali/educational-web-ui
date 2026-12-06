@@ -388,6 +388,11 @@ export const appRoutes: Route[] = [
     },
     children: [
       {
+        path: "edit-parent/:id",
+        loadChildren: () =>
+          import("app/modules/create-parent/create-parent.routes"),
+      },
+      {
         path: "create-parent",
         loadChildren: () =>
           import("app/modules/create-parent/create-parent.routes"),

@@ -5,7 +5,7 @@
       [formGroup]="createParentForm"
       (ngSubmit)="submit()"
     >
-      <h5 class="text-4xl mb-5 font-semibold">Add New Parent</h5>
+      <h5 class="text-4xl mb-5 font-semibold">{{ isEditMode ? "Edit Parent" : "Add New Parent" }}</h5>
 
       <div class="flex flex-col gap-4">
         <div class="flex flex-col gap-4 sm:flex-row">
@@ -35,11 +35,13 @@
         </div>
 
         <div class="flex flex-col gap-4 sm:flex-row">
+          @if (!isEditMode) {
           <mat-form-field appearance="outline" class="w-full">
             <mat-label>Password</mat-label>
             <input matInput formControlName="password" type="password" />
             <mat-error>Password is required</mat-error>
           </mat-form-field>
+          }
           <mat-form-field appearance="outline" class="w-full">
             <mat-label>Students</mat-label>
             <mat-select formControlName="studentIds" multiple>
@@ -54,8 +56,9 @@
       </div>
 
       <div class="flex justify-end gap-4 mt-6">
-        <button mat-flat-button color="primary" type="submit">Submit</button>
-
+        <button mat-flat-button color="primary" type="submit" [disabled]="createParentForm.invalid">
+          {{ isEditMode ? "Save Changes" : "Submit" }}
+        </button>
         <button mat-stroked-button type="button" (click)="cancel()">
           Cancel
         </button>

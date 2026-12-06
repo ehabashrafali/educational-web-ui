@@ -1,6 +1,6 @@
 import { AsyncPipe, Location } from "@angular/common";
 import { MatSelectModule } from "@angular/material/select";
-import { Component, OnInit } from "@angular/core";
+import { Component, DestroyRef, OnInit } from "@angular/core";
 import { StudentService } from "app/shared/sevices/student.service";
 import {
   FormBuilder,
@@ -15,10 +15,11 @@ import { MatInputModule } from "@angular/material/input";
 import { ParentService } from "app/shared/sevices/parent.service";
 import { ModalService } from "app/shared/sevices/modal.service";
 import {
-  showToastOnSuccess,
   ToastService,
 } from "app/shared/sevices/toasts.service";
-import { catchError, Observable, tap, throwError } from "rxjs";
+import { finalize, Observable } from "rxjs";
+import { ActivatedRoute, Router } from "@angular/router";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { StudentDTO } from "../models/student.dto";
 
 @Component({
@@ -39,9 +40,17 @@ import { StudentDTO } from "../models/student.dto";
 })
 export class CreateParentComponent implements OnInit {
   createParentForm: FormGroup;
+  parentId: string | null = null;
+
+  get isEditMode(): boolean {
+    return this.parentId !== null;
+  }
   public _students$!: Observable<StudentDTO[]>;
 
   constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private destroyRef: DestroyRef,
     private parentService: ParentService,
     private fb: FormBuilder,
     private toastService: ToastService,
@@ -61,39 +70,88 @@ export class CreateParentComponent implements OnInit {
   ngOnInit(): void {
     this._students$ = this.studentService.students$;
     this.studentService.getStudents([]);
-  }
-  submit(): void {
-    if (this.createParentForm.valid) {
-      const { studentIds, phoneNumber, ...rest } = this.createParentForm.value;
-      this.parentService
-        .createParent({
-          ...rest,
-          phoneNumber: phoneNumber || null,
-          studentIds: studentIds || [],
-        })
-        .pipe(
-          showToastOnSuccess(this.toastService, {
-            title: "Success",
-            message: "Parent created successfully",
-          }),
-          catchError((error) => {
-            this.toastService.error({
-              autoHide: false,
-              title: "Error",
-              message: error?.error?.Message,
-            });
-            return throwError(() => error);
-          }),
-          tap(() => this.location.back()),
-        )
-        .subscribe();
-    } else {
-      this.createParentForm.markAllAsTouched();
+    this.parentId = this.route.snapshot.paramMap.get("id");
+    if (this.isEditMode) {
+      this.createParentForm.removeControl("password");
+      this.loadParent();
     }
+  }
+
+  loadParent(): void {
+    this.createParentForm.disable();
+    this.parentService.getParentById(this.parentId!)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (parent) => {
+          this.createParentForm.reset({
+            firstName: parent.firstName,
+            lastName: parent.lastName,
+            email: parent.email,
+            phoneNumber: parent.phoneNumber ?? "",
+            studentIds: (parent.children ?? []).map(child => child.id),
+          });
+          this.createParentForm.enable();
+        },
+        error: (error) => {
+          this.toastService.error({
+            title: "Error",
+            message: error?.error?.Message || "Failed to load parent.",
+          });
+        },
+      });
+  }
+
+  submit(): void {
+    if (this.createParentForm.invalid) {
+      this.createParentForm.markAllAsTouched();
+      return;
+    }
+
+    const { studentIds, phoneNumber, ...rest } = this.createParentForm.value;
+    const parent = {
+      ...rest,
+      phoneNumber: phoneNumber || null,
+      studentIds: studentIds || [],
+    };
+    const request = this.isEditMode
+      ? this.parentService.updateParent(this.parentId!, parent)
+      : this.parentService.createParent(parent);
+
+    this.createParentForm.disable();
+    request.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => {
+        this.createParentForm.enable();
+      }),
+    ).subscribe({
+      next: () => {
+        this.toastService.success({
+          title: "Success",
+          message: this.isEditMode ? "Parent updated successfully" : "Parent created successfully",
+        });
+        if (this.isEditMode) {
+          this.router.navigate(["/parents-list"]);
+        } else {
+          this.location.back();
+        }
+      },
+      error: (error) => this.toastService.error({
+        title: "Error",
+        message: error?.error?.Message || "Failed to save parent.",
+      }),
+    });
   }
   cancel(): void {
     this.modalService
-      .confirmLosingChanges(this.createParentForm, () => this.location.back())
+      .confirmLosingChanges(this.createParentForm, () => {
+        if (this.isEditMode) {
+          this.router.navigate(["/parents-list"]);
+        } else {
+          this.location.back();
+        }
+      })
       .subscribe();
   }
 }

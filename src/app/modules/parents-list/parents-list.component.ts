@@ -7,6 +7,7 @@ import { ParentDto } from "../models/parent.dto";
 import { StudentDTO } from "../models/student.dto";
 import { ParentService } from "app/shared/sevices/parent.service";
 import { ToastService } from "app/shared/sevices/toasts.service";
+import { finalize } from "rxjs";
 
 interface TreeRow {
   level: 0 | 1;
@@ -78,7 +79,7 @@ const MOCK_PARENTS = [
   styleUrl: "./parents-list.component.scss",
 })
 export class ParentsListComponent implements OnInit {
-  columns = ["name", "email", "phoneNumber", "children"];
+  columns = ["name", "email", "phoneNumber", "children", "actions"];
   rows: TreeRow[] = [];
 
   private parents: ParentDto[] = [];
@@ -107,6 +108,28 @@ export class ParentsListComponent implements OnInit {
 
   isExpanded(row: TreeRow): boolean {
     return this.expanded.has(row.parentId);
+  }
+
+  delete(parentId: string): void {
+    this.parentService.delete(parentId)
+      .pipe()
+      .subscribe({
+        next: () => {
+          this.parents = this.parents.filter((parent) => parent.id !== parentId);
+          this.expanded.delete(parentId);
+          this.buildRows();
+          this.toastService.success({
+            title: "Success",
+            message: "The parent has been deleted successfully.",
+          });
+        },
+        error: (error) => {
+          this.toastService.error({
+            title: "Error",
+            message: error?.error?.Message || "Failed to delete parent.",
+          });
+        },
+      });
   }
 
   toggle(row: TreeRow): void {
@@ -145,6 +168,10 @@ export class ParentsListComponent implements OnInit {
       childrenCount: 0,
     };
   }
+  edit(parentId: string): void {
+    this.router.navigate(["/edit-parent", parentId]);
+  }
+
   create(): void {
     this.router.navigate(["/create-parent"]);
   }
