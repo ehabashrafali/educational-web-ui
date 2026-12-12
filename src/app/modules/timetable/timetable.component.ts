@@ -33,6 +33,7 @@ import {
 import { UpcomingSessionsDto } from "../models/upcoming-sessions.dto";
 import { PipesModule } from "../pipes.module";
 import { ScheduleSessionDialogComponent } from "./schedule-session-dialog.component";
+import { isSet } from "lodash";
 
 @Component({
   selector: "app-timetable",
@@ -103,13 +104,16 @@ export class TimetableComponent implements OnInit, OnDestroy {
           startWith(undefined),
           switchMap(() =>
             this.sessionService.getTimeTable(userId, userRole).pipe(
-              map((sessions) =>
-                (sessions ?? []).filter(
+              map((sessions) => {
+                const oneDayAgo = Date.now() - 24 * 60 * 60_000;
+
+                return (sessions ?? []).filter(
                   (session) =>
                     session.canceled == null &&
-                    new Date(session.sessionDateTime).getTime() > this.now,
-                ),
-              ),
+                    (session.isPendingReschedule ||
+                      new Date(session.sessionDateTime).getTime() >= oneDayAgo),
+                );
+              }),
               catchError(() => {
                 this.toastService.error({
                   title: "Error",
@@ -185,12 +189,16 @@ export class TimetableComponent implements OnInit, OnDestroy {
 
     return this.now >= enabledFrom && this.now <= enabledUntil;
   }
+
   isCancelEnabled(session: UpcomingSessionsDto): boolean {
     if (
-      (this.userRole !== Role.Student && this.userRole !== Role.Instructor) ||
-      session.isPendingReschedule
+      (this.userRole !== Role.Student && this.userRole !== Role.Instructor) || (this.userRole === Role.Student &&
+      session.isPendingReschedule)
     )
       return false;
+
+    else if (this.userRole === Role.Instructor && session.isPendingReschedule) return true;
+    else {
     const noticeHours = this.userRole === Role.Student ? 2 : 6;
     return (
       session.canceled == null &&
@@ -198,9 +206,14 @@ export class TimetableComponent implements OnInit, OnDestroy {
         new Date(session.sessionDateTime).getTime() - noticeHours * 60 * 60_000
     );
   }
+  }
+
   isScheduleEnabled(session: UpcomingSessionsDto): boolean {
     if (this.userRole == Role.Student && session.isPendingReschedule) {
       return false;
+    }
+    else if (this.userRole == Role.Instructor && session.isPendingReschedule) {
+      return true;
     }
 
     const sessionTime = new Date(session.sessionDateTime).getTime();
@@ -208,6 +221,13 @@ export class TimetableComponent implements OnInit, OnDestroy {
 
     const enabledUntil = sessionTime - 120 * minute;
     return this.now <= enabledUntil;
+  }
+  isSetAsPendingEnabled(session: UpcomingSessionsDto): boolean {
+    if (session.isPendingReschedule) {
+      return false;
+    }
+    return this.userRole === Role.Instructor;
+
   }
 
   scheduleSession(session: UpcomingSessionsDto): void {
@@ -218,6 +238,7 @@ export class TimetableComponent implements OnInit, OnDestroy {
       this.setSessionAsPending(session);
     }
   }
+
   setSessionAsPending(session: UpcomingSessionsDto): void {
     this.sessionService
       .SetAsPending(session.zoomMeetingId)
@@ -242,6 +263,7 @@ export class TimetableComponent implements OnInit, OnDestroy {
       )
       .subscribe();
   }
+
   scheduleSessionByInstructor(session: UpcomingSessionsDto): void {
     this.dialogRef = this.dialog.open(ScheduleSessionDialogComponent, {
       width: "440px",

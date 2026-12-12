@@ -99,6 +99,17 @@
               Cancel
             </button>
           </span>
+          @if(userRole === "Instructor"){
+          <span class="inline-flex">
+            <button
+              mat-stroked-button
+              color="accent"
+              [disabled]="!isSetAsPendingEnabled(session)"
+              (click)="setSessionAsPending(session)">
+              Set as Pending
+            </button>
+          </span>
+          }
         </div>
       </div>
     } @empty {
