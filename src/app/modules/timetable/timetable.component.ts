@@ -105,13 +105,17 @@ export class TimetableComponent implements OnInit, OnDestroy {
           switchMap(() =>
             this.sessionService.getTimeTable(userId, userRole).pipe(
               map((sessions) => {
-                const oneDayAgo = Date.now() - 24 * 60 * 60_000;
+                // Keep all of yesterday's sessions in the viewer's local time.
+                const yesterday = new Date();
+                yesterday.setHours(0, 0, 0, 0);
+                yesterday.setDate(yesterday.getDate() - 1);
+                const expiry = yesterday.getTime();
 
                 return (sessions ?? []).filter(
                   (session) =>
                     session.canceled == null &&
                     (session.isPendingReschedule ||
-                      new Date(session.sessionDateTime).getTime() >= oneDayAgo),
+                      new Date(session.sessionDateTime).getTime() >= expiry),
                 );
               }),
               catchError(() => {
