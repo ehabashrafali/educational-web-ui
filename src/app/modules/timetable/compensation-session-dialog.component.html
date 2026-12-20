@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>Add compensation session</h2>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    <p class="mb-4 text-secondary">
+      Choose the student's session time in your local timezone.
+    </p>
+    <mat-form-field class="w-full">
+      <mat-label>Student</mat-label>
+      <mat-select formControlName="studentId" required>
+        @for (student of students; track student.id) {
+          <mat-option [value]="student.id">{{ student.fullName }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Select a student.</mat-error>
+    </mat-form-field>
+    <mat-form-field class="w-full">
+      <mat-label>Date</mat-label>
+      <input matInput type="date" formControlName="date" required />
+      <mat-error>Select a date.</mat-error>
+    </mat-form-field>
+    <mat-form-field class="w-full">
+      <mat-label>Time</mat-label>
+      <input matInput type="time" formControlName="time" required />
+      <mat-error>Select a time.</mat-error>
+    </mat-form-field>
+    <mat-form-field class="w-full">
+      <mat-label>Duration</mat-label>
+      <mat-select formControlName="duration" required>
+        @for (duration of durations; track duration) {
+          <mat-option [value]="duration">{{ duration }} minutes</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>
+      Cancel
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+    >
+      Add session
+    </button>
+  </mat-dialog-actions>
+</form>

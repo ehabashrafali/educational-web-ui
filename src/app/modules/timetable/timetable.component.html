@@ -12,6 +12,15 @@
       </span>
     </div>
 
+    @if (instructorId) {
+      <div class="mb-6">
+        <button mat-flat-button color="primary" (click)="addCompensationSession()">
+          <mat-icon svgIcon="heroicons_outline:plus"></mat-icon>
+          Add compensation session
+        </button>
+      </div>
+    }
+
     @for (session of sessions; track session.zoomMeetingId) {
       <div
         class="session-card bg-card mb-4 flex flex-col gap-5 rounded-2xl p-5 shadow transition-shadow hover:shadow-lg md:flex-row md:items-center"
@@ -27,6 +36,12 @@
               <span
                 class="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700"
                 >Live now</span
+              >
+            }
+            @if (session.isCompentasion) {
+              <span
+                class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700"
+                >Compensation</span
               >
             }
             @if (session.isPendingReschedule) {

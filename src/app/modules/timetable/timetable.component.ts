@@ -33,7 +33,7 @@ import {
 import { UpcomingSessionsDto } from "../models/upcoming-sessions.dto";
 import { PipesModule } from "../pipes.module";
 import { ScheduleSessionDialogComponent } from "./schedule-session-dialog.component";
-import { isSet } from "lodash";
+import { CompensationSessionDialogComponent } from "./compensation-session-dialog.component";
 
 @Component({
   selector: "app-timetable",
@@ -55,6 +55,7 @@ import { isSet } from "lodash";
   providers: [provideNativeDateAdapter()],
 })
 export class TimetableComponent implements OnInit, OnDestroy {
+  instructorId?: string;
   userId?: string;
   userRole?: Role;
 
@@ -86,12 +87,9 @@ export class TimetableComponent implements OnInit, OnDestroy {
     this.sessions$ = this.userService.user$.pipe(
       filter((user): user is NonNullable<typeof user> => !!user),
       switchMap((user) => {
+        this.instructorId = user.role === Role.Instructor ? user.id : undefined;
         this.userId = childId ?? user.id;
-        this.userRole = role
-          ? (role as Role)
-          : childId
-            ? Role.Student
-            : user.role;
+        this.userRole = role ? (role as Role) : childId ? Role.Student : user.role;
 
         if (!this.userId || this.userRole == null) {
           return of<UpcomingSessionsDto[]>([]);
@@ -283,6 +281,20 @@ export class TimetableComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$),
       )
       .subscribe();
+  }
+
+  addCompensationSession(): void {
+    if (!this.instructorId) return;
+    this.dialogRef = this.dialog.open(CompensationSessionDialogComponent, {
+      width: "440px",
+      maxWidth: "95vw",
+      data: { instructorId: this.instructorId },
+    });
+    this.dialogRef.afterClosed().pipe(
+      filter((created) => created === true),
+      tap(() => this.refreshSessions$.next()),
+      takeUntil(this.destroy$),
+    ).subscribe();
   }
 
   ngOnDestroy(): void {

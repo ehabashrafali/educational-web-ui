@@ -11,4 +11,5 @@ export interface UpcomingSessionsDto {
   instructorId: string;
   canceled: StudentAttendanceStatus | null;
   isPendingReschedule: boolean;
+  isCompentasion?: boolean;
 }

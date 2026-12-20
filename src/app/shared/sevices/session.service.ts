@@ -1,3 +1,4 @@
+import { CreateCompensationUpcomingSessionDto } from "app/modules/models/create-compensation-upcoming-session.dto";
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { SessionController } from "../controllers/session.controller";
@@ -12,6 +13,13 @@ import { UpcomingSessionsDto } from "app/modules/models/upcoming-sessions.dto";
 export class SessionService {
   private _httpClient = inject(HttpClient);
   constructor() {}
+
+  createCompensationUpcomingSession(request: CreateCompensationUpcomingSessionDto) {
+    return this._httpClient.post<UpcomingSessionsDto>(
+      SessionController.CreateCompensationUpcomingSession,
+      request,
+    );
+  }
 
   CreateSession(sessionDto: SessionDto) {
     const url = SessionController.CreateSession;
