@@ -31,6 +31,21 @@
         ></mat-icon>
         <span class="ml-2 hidden sm:inline-block">New Session</span>
       </button>
+      <button
+        class="ml-3 min-w-10 shrink-0 whitespace-nowrap px-2 sm:px-4"
+        mat-stroked-button
+        [color]="'primary'"
+        type="button"
+        aria-label="Create Make-Up session"
+        title="Create Make-Up session"
+        (click)="createMakeUpSession()"
+      >
+        <mat-icon
+          class="icon-size-5"
+          [svgIcon]="'heroicons_solid:arrow-path'"
+        ></mat-icon>
+        <span class="ml-2 hidden sm:inline-block">Create Make-Up Session</span>
+      </button>
     </div>
 
     <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">

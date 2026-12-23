@@ -1,9 +1,9 @@
 import { environment } from "environments/environment";
 
 export const SessionController = {
-  get CreateCompensationUpcomingSession() {
+  get CreateUpcomingSession() {
     const baseUrl = environment.Config?.crescentUrls?.baseUrl;
-    return `${baseUrl}/api/sessions/create-compensation-upcoming-session`;
+    return `${baseUrl}/api/sessions/create-upcoming-session`;
   },
   get CreateSession() {
     const baseUrl = environment.Config?.crescentUrls?.baseUrl;

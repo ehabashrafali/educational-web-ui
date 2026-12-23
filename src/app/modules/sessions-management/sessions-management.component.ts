@@ -9,6 +9,7 @@ import {
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { MatButtonModule } from "@angular/material/button";
+import { MatDialog, MatDialogModule } from "@angular/material/dialog";
 import { MatOptionModule } from "@angular/material/core";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatIconModule } from "@angular/material/icon";
@@ -32,11 +33,13 @@ import {
   StudentAttendanceStatus,
 } from "../models/session.dto";
 import { MatSelectModule } from "@angular/material/select";
+import { UpComingSessionDialogComponent } from "../up-coming-session-dialog/up-coming-session-dialog.component";
 
 @Component({
   selector: "app-sessions-management",
   standalone: true,
   imports: [
+    MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
@@ -99,6 +102,7 @@ export class SessionsManagementComponent
     private sessionService: SessionService,
     private toastService: ToastService,
     private router: Router,
+    private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -221,6 +225,14 @@ export class SessionsManagementComponent
 
   addSessionInfo(): void {
     this.router.navigate(["/add-session"]);
+  }
+
+  createMakeUpSession(): void {
+    this.dialog.open(UpComingSessionDialogComponent, {
+      width: "440px",
+      maxWidth: "95vw",
+      data: { isCompensation: false },
+    });
   }
 
   edit(sessionId: string): void {

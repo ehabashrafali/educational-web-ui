@@ -33,7 +33,7 @@ import {
 import { UpcomingSessionsDto } from "../models/upcoming-sessions.dto";
 import { PipesModule } from "../pipes.module";
 import { ScheduleSessionDialogComponent } from "./schedule-session-dialog.component";
-import { CompensationSessionDialogComponent } from "./compensation-session-dialog.component";
+import { UpComingSessionDialogComponent } from "../up-coming-session-dialog/up-coming-session-dialog.component";
 
 @Component({
   selector: "app-timetable",
@@ -285,10 +285,10 @@ export class TimetableComponent implements OnInit, OnDestroy {
 
   addCompensationSession(): void {
     if (!this.instructorId) return;
-    this.dialogRef = this.dialog.open(CompensationSessionDialogComponent, {
+    this.dialogRef = this.dialog.open(UpComingSessionDialogComponent, {
       width: "440px",
       maxWidth: "95vw",
-      data: { instructorId: this.instructorId },
+      data: { instructorId: this.instructorId, isCompensation: true },
     });
     this.dialogRef.afterClosed().pipe(
       filter((created) => created === true),

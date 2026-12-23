@@ -1,9 +1,22 @@
-<h2 mat-dialog-title>Add compensation session</h2>
+<h2 mat-dialog-title>{{ data.isCompensation ? "Add compensation session" : "Add make-up session" }}</h2>
 <form [formGroup]="form" (ngSubmit)="save()">
   <mat-dialog-content>
+    @if (data.isCompensation) {
     <p class="mb-4 text-secondary">
       Please note that compensation sessions will not be included in the invoice.
     </p>
+    }
+    @if (!data.instructorId) {
+      <mat-form-field class="w-full">
+        <mat-label>Instructor</mat-label>
+        <mat-select formControlName="instructorId" required>
+          @for (instructor of instructors$ | async; track instructor.id) {
+            <mat-option [value]="instructor.id">{{ instructor.fullName }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Select an instructor.</mat-error>
+      </mat-form-field>
+    }
     <mat-form-field class="w-full">
       <mat-label>Student</mat-label>
       <mat-select formControlName="studentId" required>

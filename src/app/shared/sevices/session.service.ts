@@ -14,10 +14,11 @@ export class SessionService {
   private _httpClient = inject(HttpClient);
   constructor() {}
 
-  createCompensationUpcomingSession(request: CreateCompensationUpcomingSessionDto) {
+  createUpcomingSession(request: CreateCompensationUpcomingSessionDto, isCompensation: boolean) {
     return this._httpClient.post<UpcomingSessionsDto>(
-      SessionController.CreateCompensationUpcomingSession,
+      SessionController.CreateUpcomingSession,
       request,
+      { params: { isCompensation } },
     );
   }
 
