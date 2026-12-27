@@ -1,0 +1,129 @@
+<div class="flex w-full min-w-0 flex-auto flex-col p-4 sm:p-6 lg:p-8">
+  <div class="mb-6 flex w-full items-center justify-between">
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl lg:text-4xl">
+      Live Sessions
+    </h1>
+  </div>
+
+  <div class="flex min-w-0 flex-auto flex-col gap-4">
+    <div class="flex min-w-0 flex-wrap items-end gap-4">
+      <mat-form-field
+        class="min-w-0 flex-[1_1_16rem]"
+        subscriptSizing="dynamic"
+      >
+        <mat-icon
+          class="icon-size-5"
+          [svgIcon]="'heroicons_solid:magnifying-glass'"
+          matPrefix
+        ></mat-icon>
+        <mat-label>Filter</mat-label>
+        <input
+          matInput
+          [(ngModel)]="search"
+          placeholder="Search instructor or student"
+          type="search"
+        />
+      </mat-form-field>
+      <mat-form-field
+        class="min-w-0 flex-[0_1_16rem]"
+        subscriptSizing="dynamic"
+      >
+        <mat-label>Instructor</mat-label>
+        <mat-select [(ngModel)]="instructorId">
+          <mat-option value="">All instructors</mat-option>
+          @for (instructor of instructors; track instructor.id) {
+            <mat-option [value]="instructor.id">{{
+              instructor.name
+            }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <button
+        class="min-w-10 shrink-0 p-2 whitespace-nowrap px-4"
+        mat-flat-button
+        [color]="'primary'"
+        type="button"
+        (click)="refresh()"
+      >
+        <mat-icon
+          class="icon-size-5"
+          [svgIcon]="'heroicons_solid:arrow-path'"
+        ></mat-icon>
+        <span class="ml-2">Refresh</span>
+      </button>
+    </div>
+
+    <div
+      class="min-w-0 overflow-x-auto"
+      tabindex="0"
+      role="region"
+      aria-label="Live sessions table"
+    >
+      <table
+        mat-table
+        [dataSource]="filteredSessions"
+        class="mat-elevation-z8 w-full min-w-[640px]"
+      >
+        <ng-container matColumnDef="Time">
+          <th mat-header-cell *matHeaderCellDef>Time</th>
+          <td mat-cell *matCellDef="let session">
+            <span>{{ session.sessionDateTime | date: "shortTime" }}</span>
+            <small class="block text-secondary">{{
+              session.sessionDateTime | date: "mediumDate"
+            }}</small>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="InstructorName">
+          <th mat-header-cell *matHeaderCellDef>Instructor Name</th>
+          <td mat-cell *matCellDef="let session">
+            {{ session.instructorName }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="StudentName">
+          <th mat-header-cell *matHeaderCellDef>Student Name</th>
+          <td mat-cell *matCellDef="let session">{{ session.studentName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="Actions">
+          <th mat-header-cell *matHeaderCellDef class="text-right">Actions</th>
+          <td mat-cell *matCellDef="let session" class="text-right">
+            @if (joinUrl(session); as url) {
+              <a
+                mat-flat-button
+                color="primary"
+                [href]="url"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.aria-label]="
+                  'Join session with ' +
+                  session.instructorName +
+                  ' and ' +
+                  session.studentName +   
+                  ' (opens in a new tab)'
+                "
+              >
+                <mat-icon
+                  class="icon-size-5"
+                  [svgIcon]="'heroicons_outline:video-camera'"
+                ></mat-icon>
+                <span class="ml-2">Join</span>
+              </a>
+            } @else {
+              <button mat-flat-button disabled>Join</button>
+            }
+          </td>
+        </ng-container>
+        <tr
+          mat-header-row
+          *matHeaderRowDef="displayedColumns"
+          class="bg-primary text-white"
+        ></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            No data matching the filter
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>

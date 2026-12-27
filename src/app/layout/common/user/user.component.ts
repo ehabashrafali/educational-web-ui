@@ -16,7 +16,7 @@ import { Router } from "@angular/router";
 import { UserService } from "app/core/user/user.service";
 import { User } from "app/core/user/user.types";
 import { PipesModule } from "app/modules/pipes.module";
-import { filter, Subject, takeUntil } from "rxjs";
+import { filter, Subject, takeUntil, tap } from "rxjs";
 
 @Component({
   selector: "user",
@@ -135,6 +135,12 @@ export class UserComponent implements OnInit, OnDestroy {
   }
   getInstructorsList(): void {
     this._router.navigate(["/instructors-list"]);
+  }
+  getAdvisorMonthlyReports(): void {
+    this._router.navigate(["/advisor-monthly-reports"]);
+  }
+  getLiveSessions(): void {
+    this._router.navigate(["/live-sessions"]);
   }
   getSessions(): void {
     this._router.navigate(["/sessions-management"]);

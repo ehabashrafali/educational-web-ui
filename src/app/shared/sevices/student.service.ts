@@ -24,6 +24,12 @@ export class StudentService {
       monthlyReportDto,
     );
   }
+  getCurrentMonthReports() {
+    return this._httpClient.get<MonthlyReportDto[]>(
+      StudentController.GetCurrentMonthReports,
+    );
+  }
+
   getMonthlyReports(id: string) {
     const url = StudentController.GetMonthlyReports;
     return this._httpClient.get<MonthlyReportDto[]>(`${url}?id=${id}`);

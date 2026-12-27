@@ -1,6 +1,10 @@
 import { environment } from "environments/environment";
 
 export const SessionController = {
+  get LiveSessions() {
+    const baseUrl = environment.Config?.crescentUrls?.baseUrl;
+    return `${baseUrl}/api/sessions/live`;
+  },
   get CreateUpcomingSession() {
     const baseUrl = environment.Config?.crescentUrls?.baseUrl;
     return `${baseUrl}/api/sessions/create-upcoming-session`;

@@ -39,6 +39,10 @@ export class SessionService {
     });
   }
 
+  getLiveSessions() {
+    return this._httpClient.get<UpcomingSessionsDto[]>(SessionController.LiveSessions);
+  }
+
   getTimeTable(id: string, role: Role) {
     const url = SessionController.GetTimeTable;
     return this._httpClient.get<UpcomingSessionsDto[]>(`${url}/${id}`, {

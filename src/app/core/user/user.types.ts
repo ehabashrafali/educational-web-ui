@@ -13,4 +13,5 @@ export enum Role {
   Student = "Student",
   Supervisor = "Supervisor",
   Parent = "Parent",
+  AcademicAdvisor = "AcademicAdvisor",
 }

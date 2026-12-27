@@ -441,6 +441,38 @@ export const appRoutes: Route[] = [
     },
     children: [
       {
+        path: "live-sessions",
+        loadChildren: () =>
+          import("app/modules/live-sessions/live-sessions.routes"),
+      },
+    ],
+  },
+  {
+    path: "",
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
+    component: LayoutComponent,
+    resolve: {
+      initialData: initialDataResolver,
+    },
+    children: [
+      {
+        path: "advisor-monthly-reports",
+        loadChildren: () =>
+          import("app/modules/advisor-monthly-reports/advisor-monthly-reports.routes"),
+      },
+    ],
+  },
+  {
+    path: "",
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
+    component: LayoutComponent,
+    resolve: {
+      initialData: initialDataResolver,
+    },
+    children: [
+      {
         path: "edit-instructor",
         loadChildren: () =>
           import("app/modules/edit-instructor/edit-instructor.routes"),

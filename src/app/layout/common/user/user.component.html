@@ -65,6 +65,16 @@
           <span>Upcoming Sessions</span>
         </button>
       }
+      @if(user.role === "AcademicAdvisor" ){
+        <button mat-menu-item (click)="getAdvisorMonthlyReports()">
+          <mat-icon [svgIcon]="'heroicons_outline:document-text'"></mat-icon>
+          <span>Monthly Reports</span>
+        </button>
+        <button mat-menu-item (click)="getLiveSessions()">
+        <mat-icon [svgIcon]="'heroicons_outline:video-camera'"></mat-icon>
+        <span>Live Sessions</span>
+        </button>
+      }
 
       @if (user.role === "Supervisor" || user.role === "Admin") {
         <button mat-menu-item (click)="getSessions()">

@@ -1,6 +1,10 @@
 import { environment } from "environments/environment";
 
 export const StudentController = {
+  get GetCurrentMonthReports() {
+    const baseUrl = environment.Config?.crescentUrls?.baseUrl;
+    return `${baseUrl}/api/students/monthly-report`;
+  },
   get student() {
     const baseUrl = environment.Config?.crescentUrls?.baseUrl;
     return `${baseUrl}/api/students/GetStudent`;

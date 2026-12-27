@@ -8,11 +8,15 @@ import {
 
 export interface MonthlyReportDto {
   id?: string;
+  studentName?: string;
+  instructorId?: string;
+  instructorName?: string;
+  studentId: string;
   date: Date;
   memorization?: QuranSurah;
   memorizationGrade?: Grade;
   reading?: QuranSurah;
-  readingGrade: Grade;
+  readingGrade: Grade | null;
   noOfMemorizationAyah: number;
   noOfReadingAyah: number;
   basicQuranRecitationRules: BasicQuranRecitationRule[];
