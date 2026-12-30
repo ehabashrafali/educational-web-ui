@@ -1,6 +1,6 @@
 {
   "production": true,
   "crescentUrls": {
-    "baseUrl": "https://crescentschool.onrender.com"
+    "baseUrl": "https://api.crescentschoolacademy.com"
   }
 }
